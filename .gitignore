@@ -1,0 +1,24 @@
+# Qt Creator 构建产物
+logBook/build/
+
+# windeployqt 便携发布目录（含 DLL、用户数据 data/）
+logBook/dist/
+
+# Qt Creator 本机配置
+*.pro.user
+*.pro.user.*
+.qtcreator/
+
+# 编译中间文件
+*.o
+*.obj
+moc_*.cpp
+qrc_*.cpp
+ui_*.h
+Makefile*
+.qmake.stash
+*.exe
+*.dll
+
+# 临时截图目录
+.screenshots/

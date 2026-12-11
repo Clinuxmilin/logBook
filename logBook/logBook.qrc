@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/">
+        <file>logBook.ico</file>
+    </qresource>
+</RCC>
