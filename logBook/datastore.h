@@ -4,6 +4,8 @@
 #include <QDate>
 #include <QMap>
 #include <QObject>
+#include <QSet>
+#include <QSqlDatabase>
 #include <QString>
 #include <QVector>
 
@@ -53,15 +55,17 @@ AttendanceType effectiveAttendance(AttendanceType recorded, const QDate &date, c
 // 是否为应出勤日（法定节假日、周末为 false；补班日为 true）。
 bool calendarWorkday(const QDate &date, const HolidayInfo &holiday);
 
-// 按天存储的日志数据，持久化到程序目录 data/logbook_data.json，便于整体拷贝迁移。
+// 按天存储的日志数据，持久化到程序目录 data/logbook.db（SQLite 单文件库），便于整体拷贝迁移。
 class DataStore : public QObject
 {
     Q_OBJECT
 
 public:
     explicit DataStore(QObject *parent = nullptr);
+    ~DataStore() override;
 
     bool load();
+    // 兜底：重试此前写入失败的日期（正常修改时已即时写库）。
     void save();
     QString dataFilePath() const { return m_filePath; }
 
@@ -84,11 +88,20 @@ signals:
     void dayChanged(const QDate &date);
 
 private:
+    bool openDatabase();
+    bool ensureSchema();
+    bool loadDays();
+    bool importLegacyJson(const QString &path);
+    bool writeDay(const QDate &date);
+
     void notify(const QDate &date);
     DayRecord &mutableRecord(const QDate &date);
     void pruneIfEmpty(const QDate &date);
 
     QMap<QDate, DayRecord> m_days;
+    QSet<qint64> m_pendingDays; // 写库失败的日期（儒略日），save() 时重试
+    QSqlDatabase m_db;
+    QString m_connectionName;
     QString m_dataDir;
     QString m_filePath;
 };
